@@ -66,6 +66,7 @@ class Expense extends Model
         return match ($this->type) {
             'udhar_given' => 'Loan Given to '.($this->person_name ?: 'Person'),
             'udhar_received' => 'Loan Received from '.($this->person_name ?: 'Person'),
+            'salary' => 'Salary received',
             default => 'Expense: '.($this->category ?: 'General'),
         };
     }

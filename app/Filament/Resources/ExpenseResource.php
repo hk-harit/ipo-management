@@ -42,6 +42,7 @@ class ExpenseResource extends Resource
                         'expense' => 'Regular Expense',
                         'udhar_given' => 'Loan Given / Lent',
                         'udhar_received' => 'Loan Received',
+                        'salary' => 'Salary Received',
                     ])
                     ->default('expense')
                     ->required()
@@ -76,7 +77,7 @@ class ExpenseResource extends Resource
                     ->required(),
 
                 Select::make('account_id')
-                    ->label(fn ($get) => $get('type') === 'udhar_received'
+                    ->label(fn ($get) => in_array($get('type'), ['udhar_received', 'salary'], true)
                         ? 'Deposit Into Account'
                         : 'Paid From Account')
                     ->relationship('account', 'name')
@@ -119,12 +120,13 @@ class ExpenseResource extends Resource
                         'expense' => 'Expense',
                         'udhar_given' => 'Loan Given',
                         'udhar_received' => 'Loan Received',
+                        'salary' => 'Salary',
                         default => ucfirst($state),
                     })
                     ->color(fn (string $state) => match ($state) {
                         'expense' => 'gray',
                         'udhar_given' => 'warning',
-                        'udhar_received' => 'success',
+                        'udhar_received', 'salary' => 'success',
                         default => 'gray',
                     }),
 
@@ -152,7 +154,7 @@ class ExpenseResource extends Resource
                     ->sortable()
                     ->weight('bold')
                     ->color(fn (Expense $record) => match ($record->type) {
-                        'udhar_received' => 'success',
+                        'udhar_received', 'salary' => 'success',
                         'udhar_given' => 'warning',
                         default => 'danger',
                     }),
@@ -189,6 +191,7 @@ class ExpenseResource extends Resource
                         'expense' => 'Regular Expense',
                         'udhar_given' => 'Loan Given',
                         'udhar_received' => 'Loan Received',
+                        'salary' => 'Salary Received',
                     ]),
                 SelectFilter::make('status')
                     ->label('Filter by Status')

@@ -10,20 +10,28 @@ class ExpenseOverviewStats extends BaseWidget
 {
     protected function getStats(): array
     {
-        $now = now();
-        $startOfMonth = $now->copy()->startOfMonth()->toDateString();
-        $endOfMonth = $now->copy()->endOfMonth()->toDateString();
+        // A cycle runs from one salary to the next: it starts on the latest salary date.
+        $salaryDates = Expense::where('type', 'salary')
+            ->whereDate('expense_date', '<=', now())
+            ->orderByDesc('expense_date')
+            ->pluck('expense_date')
+            ->map(fn ($d) => $d->toDateString())
+            ->unique()
+            ->values();
 
-        $startOfLastMonth = $now->copy()->subMonth()->startOfMonth()->toDateString();
-        $endOfLastMonth = $now->copy()->subMonth()->endOfMonth()->toDateString();
+        $cycleStart = $salaryDates->get(0) ?? now()->startOfMonth()->toDateString();
+        $lastCycleStart = $salaryDates->get(1);
 
         $thisMonthExpense = (float) Expense::where('type', 'expense')
-            ->whereBetween('expense_date', [$startOfMonth, $endOfMonth])
+            ->whereDate('expense_date', '>=', $cycleStart)
             ->sum('amount');
 
-        $lastMonthExpense = (float) Expense::where('type', 'expense')
-            ->whereBetween('expense_date', [$startOfLastMonth, $endOfLastMonth])
-            ->sum('amount');
+        $lastMonthExpense = $lastCycleStart
+            ? (float) Expense::where('type', 'expense')
+                ->whereDate('expense_date', '>=', $lastCycleStart)
+                ->whereDate('expense_date', '<', $cycleStart)
+                ->sum('amount')
+            : 0.0;
 
         $pendingUdhar = (float) Expense::where('type', 'udhar_given')
             ->where('status', 'pending')
@@ -41,11 +49,11 @@ class ExpenseOverviewStats extends BaseWidget
 
         $diff = $thisMonthExpense - $lastMonthExpense;
         $trendDesc = $lastMonthExpense > 0
-            ? ($diff > 0 ? '+₹'.number_format($diff, 2).' vs last month' : '-₹'.number_format(abs($diff), 2).' vs last month')
-            : 'Current month total';
+            ? ($diff > 0 ? '+₹'.number_format($diff, 2).' vs last cycle' : '-₹'.number_format(abs($diff), 2).' vs last cycle')
+            : 'Since '.\Illuminate\Support\Carbon::parse($cycleStart)->format('d M');
 
         return [
-            Stat::make('This Month Expenses', '₹'.number_format($thisMonthExpense, 2))
+            Stat::make('This Salary Cycle', '₹'.number_format($thisMonthExpense, 2))
                 ->description($trendDesc)
                 ->color($diff > 0 ? 'danger' : 'success')
                 ->icon('heroicon-o-calendar-days'),

@@ -29,6 +29,7 @@ class ExpensesRelationManager extends RelationManager
                     'expense' => 'Regular Expense',
                     'udhar_given' => 'Loan Given',
                     'udhar_received' => 'Loan Received',
+                    'salary' => 'Salary Received',
                 ])
                 ->default('expense')
                 ->required()
@@ -79,7 +80,7 @@ class ExpensesRelationManager extends RelationManager
                 TextColumn::make('type')->badge()->color(fn ($state) => match ($state) {
                     'expense' => 'gray',
                     'udhar_given' => 'warning',
-                    'udhar_received' => 'success',
+                    'udhar_received', 'salary' => 'success',
                     default => 'gray',
                 }),
                 TextColumn::make('person_name')->label('Person')->placeholder('—'),

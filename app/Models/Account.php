@@ -174,7 +174,7 @@ class Account extends Model
             ->sum('net_amount');
         $payoutsOut = (float) $this->profitPayouts()->sum('amount');
         $expensesOut = (float) $this->expenses()->whereIn('type', ['expense', 'udhar_given'])->sum('amount');
-        $expensesIn = (float) $this->expenses()->where('type', 'udhar_received')->sum('amount');
+        $expensesIn = (float) $this->expenses()->whereIn('type', ['udhar_received', 'salary'])->sum('amount');
         $netExpenses = $expensesOut - $expensesIn;
         $transfersOut = (float) $this->transfersOut()->sum('amount');
         $transfersIn = (float) $this->transfersIn()->sum('amount');
@@ -291,7 +291,7 @@ class Account extends Model
         }
 
         foreach ($this->expenses()->get() as $expense) {
-            $isIncome = ($expense->type === 'udhar_received');
+            $isIncome = in_array($expense->type, ['udhar_received', 'salary'], true);
             $entries->push([
                 'date' => $expense->expense_date,
                 'created_at' => $expense->created_at,

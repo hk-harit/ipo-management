@@ -68,7 +68,7 @@ class DashboardSummary
 
         $expensesOut = Expense::query()->whereIn('type', ['expense', 'udhar_given'])
             ->selectRaw('account_id, SUM(amount) as total')->groupBy('account_id')->pluck('total', 'account_id');
-        $expensesIn = Expense::query()->where('type', 'udhar_received')
+        $expensesIn = Expense::query()->whereIn('type', ['udhar_received', 'salary'])
             ->selectRaw('account_id, SUM(amount) as total')->groupBy('account_id')->pluck('total', 'account_id');
 
         $payouts = ProfitPayout::query()
