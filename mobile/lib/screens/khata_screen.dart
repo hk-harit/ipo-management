@@ -73,7 +73,7 @@ class KhataScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Panel(
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => KhataBookScreen(bookId: b['id'] as int))),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => KhataBookScreen(bookId: b['id'] as int, name: '${b['name']}', kind: '${b['kind']}'))),
         padding: const EdgeInsets.all(14),
         child: Row(children: [
           CircleAvatar(

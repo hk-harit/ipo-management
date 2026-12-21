@@ -8,73 +8,73 @@ import '../widgets/common.dart';
 /// One khata: balance on top, entries below, two big buttons at the bottom.
 /// Green (plus) = money in / I will get. Red (minus) = expense / I give.
 class KhataBookScreen extends StatelessWidget {
-  const KhataBookScreen({super.key, required this.bookId});
+  const KhataBookScreen({super.key, required this.bookId, required this.name, required this.kind});
   final int bookId;
+  final String name;
+  final String kind;
 
   @override
   Widget build(BuildContext context) {
-    return Live(
-      child: Loader<Map<String, dynamic>>(
-        load: () => Api.instance.get('khata/$bookId'),
-        builder: (context, d, reload) {
-          final book = d['book'] as Map<String, dynamic>;
-          final entries = (d['entries'] as List).cast<Map<String, dynamic>>();
-          final personal = book['kind'] == 'personal';
-          final bal = num0(book['balance']);
-          final color = bal < 0 ? AppColors.bad : AppColors.good;
-          final plusLabel = personal ? 'Income' : 'Me aapya';
-          final minusLabel = personal ? 'Expense' : 'Mane malya';
-          final summary = personal
-              ? (bal < 0 ? 'Overspent' : 'Left')
-              : (bal < 0 ? 'Tamare aapvana' : (bal > 0 ? 'Mane malshe' : 'Hisab pura'));
+    final personal = kind == 'personal';
+    final plusLabel = personal ? 'Income' : 'Me aapya';
+    final minusLabel = personal ? 'Expense' : 'Mane malya';
 
-          return Scaffold(
-            appBar: AppBar(title: Text('${book['name']}'), actions: [
-              IconButton(icon: const Icon(Icons.delete_outline), onPressed: () async {
-                if (await confirm(context, 'Delete khata?', 'This khata and all its entries will be removed.', ok: 'Delete') && context.mounted) {
-                  final ok = await run(context, () => Api.instance.delete('khata/$bookId'), success: 'Deleted');
-                  if (ok && context.mounted) Navigator.pop(context);
-                }
-              }),
-            ]),
-            body: RefreshIndicator(
-              onRefresh: reload,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
-                    child: Column(children: [
-                      Text(summary, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
-                      Text(inr(bal.abs()), style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 32)),
-                      const SizedBox(height: 10),
-                      Row(children: [
-                        Expanded(child: _mini(plusLabel, num0(book['plus']), AppColors.good)),
-                        Expanded(child: _mini(minusLabel, num0(book['minus']), AppColors.bad)),
-                      ]),
+    // Title and buttons stay on screen all the time; only the middle shows "loading".
+    return Scaffold(
+      appBar: AppBar(title: Text(name), actions: [
+        IconButton(icon: const Icon(Icons.delete_outline), onPressed: () async {
+          if (await confirm(context, 'Delete khata?', 'This khata and all its entries will be removed.', ok: 'Delete') && context.mounted) {
+            final ok = await run(context, () => Api.instance.delete('khata/$bookId'), success: 'Deleted');
+            if (ok && context.mounted) Navigator.pop(context);
+          }
+        }),
+      ]),
+      body: Live(
+        child: Loader<Map<String, dynamic>>(
+          load: () => Api.instance.get('khata/$bookId'),
+          builder: (context, d, reload) {
+            final book = d['book'] as Map<String, dynamic>;
+            final entries = (d['entries'] as List).cast<Map<String, dynamic>>();
+            final bal = num0(book['balance']);
+            final color = bal < 0 ? AppColors.bad : AppColors.good;
+            final summary = personal
+                ? (bal < 0 ? 'Overspent' : 'Left')
+                : (bal < 0 ? 'Tamare aapvana' : (bal > 0 ? 'Mane malshe' : 'Hisab pura'));
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
+                  child: Column(children: [
+                    Text(summary, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(inr(bal.abs()), style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 32)),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(child: _mini(plusLabel, num0(book['plus']), AppColors.good)),
+                      Expanded(child: _mini(minusLabel, num0(book['minus']), AppColors.bad)),
                     ]),
-                  ),
-                  const SizedBox(height: 14),
-                  if (entries.isEmpty) const Empty('No entries yet.', icon: Icons.receipt_long_outlined),
-                  for (final e in entries) _entry(context, e),
-                ],
-              ),
-            ),
-            bottomNavigationBar: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: Row(children: [
-                  Expanded(child: _button(context, minusLabel, AppColors.bad, 'minus', personal)),
-                  const SizedBox(width: 12),
-                  Expanded(child: _button(context, plusLabel, AppColors.good, 'plus', personal)),
-                ]),
-              ),
-            ),
-          );
-        },
+                  ]),
+                ),
+                const SizedBox(height: 14),
+                if (entries.isEmpty) const Empty('No entries yet.', icon: Icons.receipt_long_outlined),
+                for (final e in entries) _entry(context, e),
+              ],
+            );
+          },
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: Row(children: [
+            Expanded(child: _button(context, minusLabel, AppColors.bad, 'minus', personal)),
+            const SizedBox(width: 12),
+            Expanded(child: _button(context, plusLabel, AppColors.good, 'plus', personal)),
+          ]),
+        ),
       ),
     );
   }
