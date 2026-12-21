@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\IpoController;
+use App\Http\Controllers\Api\V1\KhataController;
 use App\Http\Controllers\Api\V1\MoneyController;
 use App\Http\Controllers\Api\V1\SellDeskController;
 use App\Http\Controllers\Api\V1\SourceController;
@@ -62,6 +63,15 @@ Route::prefix('v1')->group(function () {
         Route::get('expenses', [MoneyController::class, 'expenses']);
         Route::post('expenses', [MoneyController::class, 'storeExpense']);
         Route::post('expenses/{expense}/settle', [MoneyController::class, 'settle']);
+
+        Route::get('khata', [KhataController::class, 'index']);
+        Route::post('khata', [KhataController::class, 'store']);
+        Route::get('khata/{book}', [KhataController::class, 'show']);
+        Route::put('khata/{book}', [KhataController::class, 'update']);
+        Route::delete('khata/{book}', [KhataController::class, 'destroy']);
+        Route::post('khata/{book}/entries', [KhataController::class, 'storeEntry']);
+        Route::put('khata-entries/{entry}', [KhataController::class, 'updateEntry']);
+        Route::delete('khata-entries/{entry}', [KhataController::class, 'destroyEntry']);
 
         Route::get('applicants', [ApplicantController::class, 'index']);
         Route::post('applicants', [ApplicantController::class, 'store']);

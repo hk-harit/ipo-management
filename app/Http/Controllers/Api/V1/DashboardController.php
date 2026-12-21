@@ -43,6 +43,7 @@ class DashboardController extends Controller
             'period' => $period,
             'periods' => DashboardSummary::PERIODS,
             'totals' => $summary->totals(),
+            'hisab' => $summary->hisab(),
             'profit' => $summary->profit($from, $to),
             'profit_series' => $summary->profitSeries($period),
             'accounts' => $accounts,

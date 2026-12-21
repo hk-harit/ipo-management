@@ -182,6 +182,35 @@ class DashboardSummary
     }
 
     /**
+     * The plain "where do I stand" picture: what the sources gave me, what I have
+     * now (bank + cash, inside IPOs, loans to get back), and the difference.
+     *
+     * @return array{sources: float, cash: float, ipo_blocked: float, in_demat: float, ipo: float, udhar: float, with_me: float, profit_owed: float, now_without_ipo: float, after_ipo: float}
+     */
+    public function hisab(): array
+    {
+        $t = $this->totals();
+
+        $ipo = $t['blocked'] + $t['invested'];
+        $withMe = $t['available'] + $ipo + $t['udhar_receivable'];
+
+        return array_map(fn (float $v) => round($v, 2), [
+            'sources' => $t['owed_to_sources'],
+            'cash' => $t['available'],
+            'ipo_blocked' => $t['blocked'],
+            'in_demat' => $t['invested'],
+            'ipo' => $ipo,
+            'udhar' => $t['udhar_receivable'],
+            'with_me' => $withMe,
+            'profit_owed' => $t['profit_owed'],
+            // Bank + loans only, as if the IPO money never comes back.
+            'now_without_ipo' => $t['available'] + $t['udhar_receivable'] - $t['owed_to_sources'] - $t['profit_owed'],
+            // Once everything locked in IPOs is back.
+            'after_ipo' => $withMe - $t['owed_to_sources'] - $t['profit_owed'],
+        ]);
+    }
+
+    /**
      * Sold applications whose sale date falls in the window (falling back to the
      * applied date when no sale date was recorded).
      *

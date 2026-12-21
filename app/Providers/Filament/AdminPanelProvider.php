@@ -10,6 +10,7 @@ use App\Filament\Widgets\AllotmentOutcomeChart;
 use App\Filament\Widgets\AllottedAwaitingSaleWidget;
 use App\Filament\Widgets\ApplicantCommissionWidget;
 use App\Filament\Widgets\IpoCapitalDistributionChart;
+use App\Filament\Widgets\MyHisabWidget;
 use App\Filament\Widgets\NeedsAttentionWidget;
 use App\Filament\Widgets\OverviewStats;
 use App\Filament\Widgets\PendingUdharWidget;
@@ -72,6 +73,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->widgets([
+                MyHisabWidget::class,
                 OverviewStats::class,
                 AccountBalancesTable::class,
                 ProfitTrendChart::class,

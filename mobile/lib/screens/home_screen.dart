@@ -40,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
               children: [
-                _hero(t),
+                _hisab(d['hisab'] as Map<String, dynamic>),
                 const SizedBox(height: 12),
                 Row(children: [
                   Expanded(child: _mini('Available', inr(t['available']), AppColors.good, Icons.account_balance_wallet_outlined)),
@@ -98,30 +98,60 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _hero(Map<String, dynamic> t) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Total funds', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          Text(inr(t['total_funds']), style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 14),
-          Row(children: [
-            Expanded(child: _heroStat('Net position', inr(t['net_position']))),
-            Expanded(child: _heroStat('Profit still to pay', inr(t['profit_owed']))),
+  /// "My Hisab": what sources gave, what I have now, and whether I am up or down.
+  Widget _hisab(Map<String, dynamic> h) {
+    Widget line(String label, num? value, {bool bold = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(children: [
+            Expanded(child: Text(label, style: TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w500, fontSize: bold ? 15 : 14))),
+            Text(inr(value), style: TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w700, fontSize: bold ? 16 : 14.5)),
           ]),
+        );
+
+    Widget result(String label, num v) {
+      final up = v >= 0;
+      final c = up ? AppColors.good : AppColors.bad;
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: c.withValues(alpha: 0.09), borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+          Text('${inr(v.abs())} ${up ? 'More' : 'Less'}', style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 17)),
         ]),
       );
+    }
 
-  Widget _heroStat(String l, String v) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('My Hisab', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 14),
+        const Text('1. Sources gave me', style: TextStyle(color: AppColors.muted, fontSize: 12.5, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
-        Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
-      ]);
-
+        Text(inr(h['sources']), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
+        const Text('I have to give this back', style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+        const Divider(height: 28),
+        const Text('2. I have now', style: TextStyle(color: AppColors.muted, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        line('In bank and cash', h['cash']),
+        line('Blocked in IPOs', h['ipo_blocked']),
+        if (num0(h['in_demat']) > 0) line('Shares not sold yet', h['in_demat']),
+        line('Udhar to get back', h['udhar']),
+        const Divider(height: 18),
+        line('Total with me', h['with_me'], bold: true),
+        const Divider(height: 28),
+        const Text('3. Up or down', style: TextStyle(color: AppColors.muted, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        result('Right now\n(bank + udhar, no IPO money)', num0(h['now_without_ipo'])),
+        const SizedBox(height: 8),
+        result('When all IPO money is back', num0(h['after_ipo'])),
+        if (num0(h['profit_owed']) > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text('Profit still to pay is counted: ${inr(h['profit_owed'])}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+          ),
+      ]),
+    );
+  }
   Widget _mini(String l, String v, Color c, IconData icon) => Panel(
         padding: const EdgeInsets.all(14),
         child: Row(children: [

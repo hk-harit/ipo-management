@@ -7,6 +7,7 @@ import '../widgets/common.dart';
 import 'accounts_screen.dart';
 import 'applicants_screen.dart';
 import 'applications_screen.dart';
+import 'khata_screen.dart';
 import 'money_screen.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -48,6 +49,7 @@ class MoreScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 16),
+        item(Icons.menu_book_rounded, 'Khata', 'Monthly income/expense and friends', const KhataScreen()),
         item(Icons.account_balance_outlined, 'Accounts', 'Balances and passbooks', const AccountsScreen()),
         item(Icons.swap_horiz_rounded, 'Money Desk', 'Expenses, udhar, salary, transfers', const MoneyScreen()),
         item(Icons.list_alt_rounded, 'All applications', 'Search by name or PAN', const ApplicationsScreen()),
